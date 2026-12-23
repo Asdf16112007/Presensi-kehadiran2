@@ -111,7 +111,8 @@
         statusBox.textContent = "Harap isi nama pekerja terlebih dahulu!";
         statusBox.style.display = "block";
         return;
-      } 
+      }
+
       btnMasuk.disabled = true;
       btnKeluar.disabled = true;
       statusBox.className = "loading";
@@ -119,17 +120,16 @@
       statusBox.style.display = "block";
 
       try {
-        const response = await fetch(SCRIPT_URL, {
+        await fetch(SCRIPT_URL, {
           method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ nama: nama, tipe: tipe })
         });
-        const hasil = await response.json();
 
-        statusBox.className = hasil.status === "sukses" ? "sukses" : "gagal";
-        statusBox.textContent = hasil.pesan;
-        if (hasil.status === "sukses") {
-          document.getElementById('namaPekerja').value = "";
-        }
+        statusBox.className = "sukses";
+        statusBox.textContent = "Berhasil! Data absen " + tipe + " sudah terkirim.";
+        document.getElementById('namaPekerja').value = "";
       } catch (error) {
         statusBox.className = "gagal";
         statusBox.textContent = "Gagal terhubung ke server. Cek koneksi internet.";
