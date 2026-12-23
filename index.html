@@ -1,4 +1,118 @@
-btnMasuk.disabled = true;
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Absensi Pekerja - Faulia</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #f8fafc;
+      padding: 20px;
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 30px 24px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+      text-align: center;
+    }
+    h1 { margin: 0 0 6px; font-size: 24px; color: #38bdf8; }
+    .subtitle { font-size: 13px; color: #94a3b8; margin-bottom: 8px; }
+    .clock { font-size: 32px; font-weight: bold; margin: 12px 0 4px; letter-spacing: 1px; }
+    .date { font-size: 14px; color: #94a3b8; margin-bottom: 24px; }
+    input[type="text"] {
+      width: 100%;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      font-size: 16px;
+      margin-bottom: 16px;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: #38bdf8; }
+    .btn-group { display: flex; gap: 12px; }
+    button {
+      flex: 1;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-masuk { background: #10b981; color: #fff; }
+    .btn-keluar { background: #ef4444; color: #fff; }
+    #statusPesan {
+      margin-top: 20px;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+    }
+    .sukses { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981; }
+    .gagal { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; }
+    .loading { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid #38bdf8; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>Absensi Pekerja</h1>
+    <div class="subtitle">Milik Faulia</div>
+    <div class="clock" id="jam">00:00:00</div>
+    <div class="date" id="tanggal">Memuat tanggal...</div>
+
+    <input type="text" id="namaPekerja" placeholder="Ketik Nama Lengkap Anda..." autocomplete="off">
+
+    <div class="btn-group">
+      <button class="btn-masuk" id="btnMasuk" onclick="kirimAbsen('MASUK')">Jam Masuk</button>
+      <button class="btn-keluar" id="btnKeluar" onclick="kirimAbsen('KELUAR')">Jam Keluar</button>
+    </div>
+
+    <div id="statusPesan"></div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbws2x1-VbsnDRO4ulRl3eDq9kIYnQgglb7_Ls60qNylQpYyTnqNaPGa0B_72RN1I7Eq4/exec";
+
+    function updateWaktu() {
+      const now = new Date();
+      document.getElementById('jam').textContent = now.toLocaleTimeString('id-ID', { hour12: false });
+      document.getElementById('tanggal').textContent = now.toLocaleDateString('id-ID', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+    }
+    setInterval(updateWaktu, 1000);
+    updateWaktu();
+
+    async function kirimAbsen(tipe) {
+      const nama = document.getElementById('namaPekerja').value.trim();
+      const statusBox = document.getElementById('statusPesan');
+      const btnMasuk = document.getElementById('btnMasuk');
+      const btnKeluar = document.getElementById('btnKeluar');
+
+      if (!nama) {
+        statusBox.className = "gagal";
+        statusBox.textContent = "Harap isi nama pekerja terlebih dahulu!";
+        statusBox.style.display = "block";
+        return;
+      } 
+      btnMasuk.disabled = true;
       btnKeluar.disabled = true;
       statusBox.className = "loading";
       statusBox.textContent = "Mengirim data absensi...";
