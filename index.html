@@ -1,0 +1,30 @@
+btnMasuk.disabled = true;
+      btnKeluar.disabled = true;
+      statusBox.className = "loading";
+      statusBox.textContent = "Mengirim data absensi...";
+      statusBox.style.display = "block";
+
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ nama: nama, tipe: tipe })
+        });
+        const hasil = await response.json();
+
+        statusBox.className = hasil.status === "sukses" ? "sukses" : "gagal";
+        statusBox.textContent = hasil.pesan;
+        if (hasil.status === "sukses") {
+          document.getElementById('namaPekerja').value = "";
+        }
+      } catch (error) {
+        statusBox.className = "gagal";
+        statusBox.textContent = "Gagal terhubung ke server. Cek koneksi internet.";
+      } finally {
+        btnMasuk.disabled = false;
+        btnKeluar.disabled = false;
+      }
+    }
+  </script>
+
+</body>
+</html>
